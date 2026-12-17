@@ -25,7 +25,7 @@ permissions:
 
 jobs:
   install:
-    name: ${{ matrix.kit }} (${{ matrix.launcher }})
+    name: ${{ matrix.kit }} (${{ matrix.launcher }}, node ${{ matrix.node }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -44,6 +44,14 @@ jobs:
         # user started it with `pnpm create apostrophe`, which also pins
         # `packageManager: npm@<version>` in the new project.
         launcher: [ npm, pnpm ]
+        node: [ 22, 24 ]
+        exclude:
+          # create-apostrophe refuses to install Astro kits on Node < 24. See
+          # KIT_NODE_MAJOR in its src/core/node-version.js.
+          - kit: apostrophe-astro-essentials
+            node: 22
+          - kit: apostrophe-astro-demo
+            node: 22
     env:
       APOS_TELEMETRY: '0'
       # The new project isn't a git checkout, so a production build can't
@@ -54,7 +62,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: ${{ matrix.node }}
 
       - name: Install npm 12
         run: npm install -g npm@12 && npm --version
@@ -90,7 +98,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: install-log-${{ matrix.kit }}-${{ matrix.launcher }}
+          name: install-log-${{ matrix.kit }}-${{ matrix.launcher }}-node${{ matrix.node }}
           path: ${{ runner.temp }}/install.log
           if-no-files-found: ignore
 

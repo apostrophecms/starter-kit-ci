@@ -26,6 +26,12 @@ For each kit, launched with both `npm create apostrophe` (npm 12) and
    `packageManager: npm@…`.
 3. Runs `npm run build`.
 
+### Node versions
+
+The standalone kits are tested on Node 22 and 24. The Astro kits are tested on
+Node 24 only, because `create-apostrophe` (1.4.0 and later) refuses to install
+them on anything older.
+
 ## Alerts
 
 Alerts go out only when the status changes:
@@ -56,3 +62,7 @@ scheduled run.
 The kit list in the workflow matrix mirrors `KITS` in
 `packages/create-apostrophe/src/core/kits.js`. Update both when a kit is
 added or removed.
+
+The Node versions mirror `KIT_NODE_MAJOR` in
+`packages/create-apostrophe/src/core/node-version.js`. If a minimum changes
+there, update `node` and `exclude` in the matrix.
